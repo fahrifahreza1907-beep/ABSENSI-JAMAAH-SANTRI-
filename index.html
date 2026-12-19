@@ -249,13 +249,14 @@
                     <li><strong>Pemilihan Santri Default:</strong> Setelah login pertama kali, user memilih Mantiqoh, Kamar, dan Nama Santri. Pilihan otomatis <strong>terkunci</strong> sebagai default.</li>
                     <li><strong>Salah Pilih Nama:</strong> User tidak bisa mengganti nama sendiri. Laporkan ke <strong>Admin</strong> agar Admin mereset pilihan tersebut.</li>
                     <li><strong>Pengisian Presensi:</strong> Awalnya semua kotak masih <strong>kosong (-)</strong>. Ketuk untuk mengubah: <strong>- → ✅ → ❌ → -</strong>. User hanya bisa mengisi namamu sendiri, sedangkan Admin bisa mengedit semua.</li>
+                    <li><strong>Ganti Kata Sandi:</strong> Klik tombol akun di pojok kanan atas setelah login untuk mengganti password sendiri kapan saja.</li>
                 </ul>
             </div>
         </section>
 
     </main>
 
-    <!-- Modal Login / Daftar -->
+    <!-- Modal Login / Daftar / Ganti Password -->
     <div id="authModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl p-5 space-y-4">
             <div class="flex items-center justify-between">
@@ -829,15 +830,39 @@
             const body = document.getElementById('authModalBody');
             if (currentUser) {
                 title.textContent = isAdmin ? '🔓 Akun Admin' : '👤 Profil Akun';
-                body.innerHTML = `<div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs space-y-1 mb-4">
+                body.innerHTML = `
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs space-y-1 mb-4">
                         <div><strong>Username/Email:</strong> ${userProfile?.username || currentUser.email}</div>
                         ${isAdmin ? '<div class="text-amber-700 font-bold">Role: Administrator (Akses Penuh)</div>' : `<div><strong>Santri Default:</strong> ${userProfile?.santriName || 'Belum dipilih'}</div>`}
                     </div>
+                    <form onsubmit="gantiPasswordSendiri(event)" class="space-y-2.5 mb-4 pt-3 border-t border-slate-200">
+                        <label class="block text-xs font-bold text-slate-700">🔑 Ganti Kata Sandi</label>
+                        <input type="password" id="newPassInput" required minlength="6" placeholder="Password baru (min. 6 karakter)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:border-emerald-500">
+                        <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-white py-2 rounded-xl text-xs font-bold">Simpan Password Baru</button>
+                    </form>
                     <button onclick="logoutUser()" class="w-full bg-red-600 hover:bg-red-700 text-white py-2.5 rounded-xl text-sm font-bold">Keluar (Logout)</button>`;
             } else {
                 renderAuthForm();
             }
             modal.classList.remove('hidden');
+        }
+
+        function gantiPasswordSendiri(e) {
+            e.preventDefault();
+            const newPass = document.getElementById('newPassInput').value;
+            if (!currentUser) return;
+            currentUser.updatePassword(newPass)
+                .then(() => {
+                    document.getElementById('newPassInput').value = '';
+                    showToast('✅ Kata sandi berhasil diperbarui!');
+                })
+                .catch(err => {
+                    if (err.code === 'auth/requires-recent-login') {
+                        alert('Demi keamanan, silakan Logout lalu Login ulang terlebih dahulu sebelum mengganti kata sandi.');
+                    } else {
+                        alert('Gagal mengganti password: ' + err.message);
+                    }
+                });
         }
 
         function renderAuthForm() {
