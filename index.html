@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Absensi Jamaah Santri</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -40,7 +42,7 @@
         .stagger-4 { animation-delay: 0.19s; }
 
         .glass-card {
-            background: rgba(255, 255, 255, 0.78);
+            background: rgba(255, 255, 255, 0.82);
             backdrop-filter: blur(12px);
             border: 1px solid rgba(5, 150, 105, 0.25);
             color: #064e3b;
@@ -161,38 +163,64 @@
 
                 <div class="stagger-item stagger-2 glass-card px-3 py-2 rounded-2xl shadow-sm flex items-center justify-between gap-2">
                     <div class="text-[10px] text-emerald-900 font-semibold">
-                        Ketuk <b>Sub/Zuh/Ash/Mag/Isy</b> → pilih <b>✅</b> atau <b>❌</b> (catatan opsional).
+                        Ketuk <b>Sub/Zuh/Ash/Mag/Isy</b> → pilih <b>+</b> (Jamaah) / <b>-</b> (Tidak) / <b>0</b> (Kosong).
                     </div>
                     <div id="adminQuickActions" class="hidden flex gap-1 shrink-0">
-                        <button onclick="setSemua(true)" class="bg-emerald-700 text-white px-2 py-1 rounded-lg text-[10px] font-bold">✅ Semua</button>
-                        <button onclick="setSemua(null)" class="bg-emerald-950/15 border border-emerald-800/30 text-emerald-950 px-2 py-1 rounded-lg text-[10px] font-bold">Reset</button>
+                        <button onclick="setSemua(true)" class="bg-emerald-700 text-white px-2 py-1 rounded-lg text-[10px] font-bold">+ Semua</button>
+                        <button onclick="setSemua(null)" class="bg-emerald-950/15 border border-emerald-800/30 text-emerald-950 px-2 py-1 rounded-lg text-[10px] font-bold">0 Reset</button>
                     </div>
                 </div>
 
                 <div id="presensiRowsContainer" class="stagger-item stagger-3 space-y-2"></div>
             </section>
 
-            <!-- ========== HALAMAN 3: REKAP / LAPORAN WA ========== -->
+            <!-- ========== HALAMAN 3: REKAP / LAPORAN WA & PDF (Khusus Admin) ========== -->
             <section id="page-rekap" class="hidden space-y-3.5">
                 <div class="stagger-item stagger-1 glass-card p-4 rounded-2xl shadow-sm space-y-3">
-                    <h2 class="text-sm font-extrabold text-emerald-950">📊 Rekap & Laporan WhatsApp (Admin)</h2>
-                    <pre id="previewWA" class="bg-white/90 p-3 rounded-xl text-[11px] font-mono text-emerald-950 whitespace-pre-wrap break-words border border-emerald-600/25 leading-relaxed"></pre>
+                    <h2 class="text-sm font-extrabold text-emerald-950">Pengaturan Rentang Tanggal Rekap</h2>
                     <div class="grid grid-cols-2 gap-2">
-                        <button onclick="shareKeWA()" class="bg-emerald-700 hover:bg-emerald-800 text-white py-3 rounded-xl font-extrabold text-xs active:scale-95 transition">Kirim WhatsApp</button>
-                        <button onclick="salinLaporanWA()" class="bg-white/90 border border-emerald-600/35 text-emerald-950 py-3 rounded-xl font-bold text-xs active:scale-95 transition">Salin Teks</button>
+                        <div>
+                            <label class="block text-[10px] font-bold text-emerald-800 uppercase mb-1">Dari Tanggal</label>
+                            <input type="date" id="rekapStartDate" onchange="renderAll()" class="w-full bg-white/90 border border-emerald-600/30 text-emerald-950 rounded-xl px-2.5 py-2 text-xs font-bold outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-emerald-800 uppercase mb-1">Sampai Tanggal</label>
+                            <input type="date" id="rekapEndDate" onchange="renderAll()" class="w-full bg-white/90 border border-emerald-600/30 text-emerald-950 rounded-xl px-2.5 py-2 text-xs font-bold outline-none">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-bold text-emerald-800 uppercase mb-1">Mode Rekap</label>
+                            <select id="rekapMode" onchange="renderAll()" class="w-full bg-white/90 border border-emerald-600/30 text-emerald-950 rounded-xl px-2.5 py-2 text-xs font-bold outline-none">
+                                <option value="gabung">Gabung Jadi Satu</option>
+                                <option value="pisah">Terpisah Per Tanggal</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-emerald-800 uppercase mb-1">Kamar</label>
+                            <div class="bg-white/70 border border-emerald-600/20 rounded-xl px-2.5 py-2 text-xs font-bold text-emerald-950" id="rekapLokasiLabel">-</div>
+                        </div>
                     </div>
                 </div>
 
-                <div class="stagger-item stagger-2 glass-card p-4 rounded-2xl shadow-sm">
-                    <h3 class="text-sm font-bold text-emerald-950 mb-2">Catatan & Santri Tidak Full</h3>
-                    <ul id="tidakFullDetailList" class="space-y-1.5 text-xs text-rose-900"></ul>
+                <div class="stagger-item stagger-2 glass-card p-4 rounded-2xl shadow-sm space-y-3">
+                    <h2 class="text-sm font-extrabold text-emerald-950">Pratinjau Teks WhatsApp (Keyboard Murni)</h2>
+                    <pre id="previewWA" class="bg-white/95 p-3 rounded-xl text-[11px] font-mono text-emerald-950 whitespace-pre-wrap break-words border border-emerald-600/25 leading-relaxed"></pre>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="shareKeWA()" class="bg-emerald-700 hover:bg-emerald-800 text-white py-3 rounded-xl font-extrabold text-xs active:scale-95 transition">Kirim Teks WA</button>
+                        <button onclick="salinLaporanWA()" class="bg-white/90 border border-emerald-600/35 text-emerald-950 py-3 rounded-xl font-bold text-xs active:scale-95 transition">Salin Teks</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="exportPDF(false)" class="bg-teal-700 hover:bg-teal-800 text-white py-3 rounded-xl font-extrabold text-xs active:scale-95 transition">Unduh PDF Formal</button>
+                        <button onclick="exportPDF(true)" class="bg-emerald-950 hover:bg-emerald-900 text-white py-3 rounded-xl font-extrabold text-xs active:scale-95 transition">Share PDF ke WA</button>
+                    </div>
                 </div>
             </section>
 
             <!-- ========== HALAMAN 4: PANEL ADMIN ========== -->
             <section id="page-admin" class="hidden space-y-3.5">
                 <div class="stagger-item stagger-1 glass-card p-4 rounded-2xl shadow-sm space-y-2.5">
-                    <h2 class="text-sm font-extrabold text-emerald-950">➕ Buat Akun Santri (Username & Password)</h2>
+                    <h2 class="text-sm font-extrabold text-emerald-950">Buat Akun Santri (Username & Password)</h2>
                     <form onsubmit="adminBuatAkunUser(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         <input type="text" id="newUserUsername" required placeholder="Username (ex: hadi_f)" class="bg-white/90 border border-emerald-600/30 text-emerald-950 rounded-xl px-3 py-2 text-xs outline-none">
                         <input type="password" id="newUserPassword" required minlength="6" placeholder="Password (min. 6)" class="bg-white/90 border border-emerald-600/30 text-emerald-950 rounded-xl px-3 py-2 text-xs outline-none">
@@ -201,13 +229,13 @@
                 </div>
 
                 <div class="stagger-item stagger-2 glass-card p-4 rounded-2xl shadow-sm space-y-2.5">
-                    <h2 class="text-sm font-extrabold text-emerald-950">🔍 Pencarian Mantiqoh, Kamar & Santri</h2>
+                    <h2 class="text-sm font-extrabold text-emerald-950">Pencarian Mantiqoh, Kamar & Santri</h2>
                     <input type="text" id="adminSearchInput" oninput="renderAdminSearch()" placeholder="Cari mantiqoh, kamar, atau santri..." class="w-full bg-white/90 border border-emerald-600/30 text-emerald-950 rounded-xl px-3 py-2 text-xs font-semibold outline-none">
                     <div id="adminSearchResults" class="space-y-1.5 max-h-52 overflow-y-auto text-xs"></div>
                 </div>
 
                 <div class="stagger-item stagger-3 glass-card p-4 rounded-2xl shadow-sm space-y-2.5">
-                    <h2 class="text-sm font-extrabold text-emerald-950">🏢 Kelola Mantiqoh & Kamar</h2>
+                    <h2 class="text-sm font-extrabold text-emerald-950">Kelola Mantiqoh & Kamar</h2>
                     <form onsubmit="tambahMantiqoh(event)" class="flex gap-2">
                         <input type="text" id="inputMantiqohBaru" placeholder="Nama Mantiqoh baru..." required class="flex-1 bg-white/90 border border-emerald-600/30 text-emerald-950 rounded-xl px-3 py-2 text-xs outline-none">
                         <button type="submit" class="bg-emerald-700 text-white px-3 py-2 rounded-xl text-xs font-extrabold">+ Mantiqoh</button>
@@ -273,7 +301,7 @@
         </nav>
     </div>
 
-    <!-- Modal Opsi ✅ / ❌ + Catatan Opsional -->
+    <!-- Modal Opsi + / - / 0 + Catatan Opsional -->
     <div id="opsiModal" class="hidden fixed inset-0 bg-emerald-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="glass-card w-full max-w-xs rounded-3xl shadow-2xl p-5 space-y-3.5">
             <div>
@@ -282,18 +310,18 @@
             </div>
             <div class="grid grid-cols-2 gap-2">
                 <button type="button" onclick="pilihOpsiStatus(true)" class="opt-btn bg-emerald-600/15 hover:bg-emerald-600/25 border-2 border-emerald-600 text-emerald-900 py-3 rounded-2xl font-extrabold text-sm">
-                    ✅ Jamaah
+                    + Jamaah
                 </button>
                 <button type="button" onclick="pilihOpsiStatus(false)" class="opt-btn bg-rose-600/15 hover:bg-rose-600/25 border-2 border-rose-600 text-rose-900 py-3 rounded-2xl font-extrabold text-sm">
-                    ❌ Tidak
+                    - Tidak
                 </button>
             </div>
             <div>
-                <label class="block text-[11px] font-bold text-emerald-900 mb-1">Catatan (opsional, khusus jika ❌)</label>
+                <label class="block text-[11px] font-bold text-emerald-900 mb-1">Catatan (opsional, khusus jika -)</label>
                 <input type="text" id="opsiCatatanInput" placeholder="Contoh: sakit, izin, masbuk..." class="w-full bg-white/90 border border-emerald-600/30 text-emerald-950 rounded-xl px-3 py-2 text-xs outline-none">
             </div>
             <div class="flex gap-2">
-                <button type="button" onclick="pilihOpsiStatus(null)" class="flex-1 bg-emerald-950/10 text-emerald-950 py-2 rounded-xl text-xs font-bold">Kosongkan</button>
+                <button type="button" onclick="pilihOpsiStatus(null)" class="flex-1 bg-emerald-950/10 text-emerald-950 py-2 rounded-xl text-xs font-bold">0 Kosongkan</button>
                 <button type="button" onclick="closeOpsiModal()" class="flex-1 bg-emerald-700 text-white py-2 rounded-xl text-xs font-extrabold">Tutup</button>
             </div>
         </div>
@@ -346,7 +374,7 @@
                 "Kamar 1": [],
                 "Kamar 2": [
                     "Muhammad Zilzian Ramadhan", "Hadi Firmansyah", "Mirza Syawal Fahreza", "Muhammad Iqbal Saragih",
-                    "Rehan Arisna Putra", "Zaki Rahwanto", "Faisal Yasin", "Rizki Pratama", "Dimas Bayu Raditya",
+                    "Rehan Arisna Putra", "Dzaky Rahwanto", "Faisal Yasin", "Rizki Pratama", "Dimas Bayu Raditya",
                     "Hirzi Hasbul Hadi", "Tria Riski Ramadhan", "Muhammad Ammar Hisyam", "Muhammad Fadil",
                     "Kholilurrohman Ramadani Anhar", "Miftah Hanan Asfa Endyant", "Muhammad Ardiansyah Alhafizi",
                     "Muhammad Ahsan Hibatullah", "Naku El Kerym", "Rici Zain Maulana", "Muhammad Rabby Rabbani"
@@ -368,19 +396,14 @@
         })();
 
         function safeKey(str) { return String(str || '').trim().replace(/[.#$\[\]\/]/g, '_'); }
-
         function usernameToEmail(input) {
             const clean = input.trim().toLowerCase();
-            if (clean === ADMIN_USERNAME.toLowerCase()) return ADMIN_EMAIL;
-            return `${clean.replace(/[^a-z0-9._-]/g, '')}@absensi.santri`;
+            return clean === ADMIN_USERNAME.toLowerCase() ? ADMIN_EMAIL : `${clean.replace(/[^a-z0-9._-]/g, '')}@absensi.santri`;
         }
 
         function submitLogin(e) {
             e.preventDefault();
-            const rawUser = document.getElementById('authUser').value.trim();
-            const pass = document.getElementById('authPass').value;
-            const email = usernameToEmail(rawUser);
-            fbAuth.signInWithEmailAndPassword(email, pass)
+            fbAuth.signInWithEmailAndPassword(usernameToEmail(document.getElementById('authUser').value), document.getElementById('authPass').value)
                 .then(() => showToast('Berhasil masuk!'))
                 .catch(err => alert('Gagal masuk: ' + err.message));
         }
@@ -392,25 +415,17 @@
             const pass = document.getElementById('newUserPassword').value;
             if (!rawUser || rawUser === ADMIN_USERNAME.toLowerCase()) return alert('Username tidak valid.');
             const email = `${rawUser}@absensi.santri`;
-
             try {
                 const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FIREBASE_CONFIG.apiKey}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ email, password: pass, returnSecureToken: true })
                 });
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.error?.message || 'Gagal membuat akun');
-
-                await fbDb.ref('app_v2/users/' + data.localId).set({
-                    username: rawUser, email, mantiqoh: '', kamar: '', santriName: ''
-                });
-                document.getElementById('newUserUsername').value = '';
-                document.getElementById('newUserPassword').value = '';
-                showToast(`Akun "${rawUser}" berhasil dibuat!`);
-            } catch (err) {
-                alert('Gagal membuat akun: ' + err.message);
-            }
+                await fbDb.ref('app_v2/users/' + data.localId).set({ username: rawUser, email, mantiqoh: '', kamar: '', santriName: '' });
+                document.getElementById('newUserUsername').value = ''; document.getElementById('newUserPassword').value = '';
+                showToast(`Akun "${rawUser}" dibuat!`);
+            } catch (err) { alert('Gagal: ' + err.message); }
         }
 
         function syncDate(val) {
@@ -420,6 +435,18 @@
             renderAll();
         }
 
+        function getDateRange(startStr, endStr) {
+            const s = new Date(startStr + 'T00:00:00');
+            const e = new Date(endStr + 'T00:00:00');
+            if (isNaN(s) || isNaN(e)) return [selectedDate];
+            const [from, to] = s <= e ? [s, e] : [e, s];
+            const out = [];
+            for (let cur = new Date(from); cur <= to; cur.setDate(cur.getDate() + 1)) {
+                out.push(`${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`);
+            }
+            return out;
+        }
+
         function loadFirebaseSDK() {
             const scripts = [
                 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
@@ -427,11 +454,7 @@
                 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js'
             ];
             let loaded = 0;
-            scripts.forEach(src => {
-                const s = document.createElement('script'); s.src = src;
-                s.onload = () => { if (++loaded === scripts.length) initFirebase(); };
-                document.head.appendChild(s);
-            });
+            scripts.forEach(src => { const s = document.createElement('script'); s.src = src; s.onload = () => { if (++loaded === scripts.length) initFirebase(); }; document.head.appendChild(s); });
         }
 
         function initFirebase() {
@@ -439,6 +462,8 @@
             fbAuth = firebase.auth(); fbDb = firebase.database();
             document.getElementById('tanggalDash').value = selectedDate;
             document.getElementById('tanggalPresensi').value = selectedDate;
+            document.getElementById('rekapStartDate').value = selectedDate;
+            document.getElementById('rekapEndDate').value = selectedDate;
 
             fbDb.ref('app_v2/struktur').on('value', snap => {
                 const val = snap.val();
@@ -480,11 +505,7 @@
                 }
             });
 
-            setTimeout(() => {
-                const splash = document.getElementById('splashScreen');
-                splash.classList.add('splash-hide');
-                setTimeout(() => splash.remove(), 600);
-            }, 1800);
+            setTimeout(() => { const sp = document.getElementById('splashScreen'); sp.classList.add('splash-hide'); setTimeout(() => sp.remove(), 600); }, 1800);
         }
 
         function applyRoleSecurity() {
@@ -508,7 +529,7 @@
         function switchPage(page) {
             if ((page === 'admin' || page === 'rekap') && !isAdmin) return showToast('Akses khusus Admin!');
             activePage = page;
-            const titles = { dashboard: 'Dashboard Keseluruhan', presensi: 'Presensi Jamaah Santri', rekap: 'Rekap & Laporan WhatsApp', admin: 'Panel Admin', pengaturan: 'Pengaturan Akun' };
+            const titles = { dashboard: 'Dashboard Keseluruhan', presensi: 'Presensi Jamaah Santri', rekap: 'Rekap & PDF WhatsApp', admin: 'Panel Admin', pengaturan: 'Pengaturan Akun' };
             document.getElementById('headerPageTitle').textContent = titles[page] || '';
             ['dashboard', 'presensi', 'rekap', 'admin', 'pengaturan'].forEach(p => {
                 const sec = document.getElementById(`page-${p}`), btn = document.getElementById(`nav-${p}`);
@@ -578,7 +599,7 @@
             const { m, k, nama, wKey } = opsiTarget;
             const catatan = statusVal === false ? document.getElementById('opsiCatatanInput').value.trim() : '';
             const ref = fbDb.ref(`app_v2/absensi/${selectedDate}/${safeKey(m)}/${safeKey(k)}/${safeKey(nama)}/${wKey}`);
-            if (statusVal === null) ref.remove().then(() => { closeOpsiModal(); showToast('Dikosongkan'); });
+            if (statusVal === null) ref.remove().then(() => { closeOpsiModal(); showToast('Dikosongkan (0)'); });
             else ref.set({ status: statusVal, catatan }).then(() => { closeOpsiModal(); showToast('Tersimpan!'); });
         }
 
@@ -586,11 +607,11 @@
             if (!isAdmin) return;
             const list = getSantriList(activeMantiqoh, activeKamar); if (!list.length) return;
             const ref = fbDb.ref(`app_v2/absensi/${selectedDate}/${safeKey(activeMantiqoh)}/${safeKey(activeKamar)}`);
-            if (statusVal === null) ref.remove().then(() => showToast('Semua dikosongkan'));
+            if (statusVal === null) ref.remove().then(() => showToast('Semua dikosongkan (0)'));
             else {
                 const updates = {};
                 list.forEach(n => WAKTU_SALAT.forEach(w => updates[`${safeKey(n)}/${w.key}`] = { status: true, catatan: '' }));
-                ref.set(updates).then(() => showToast('Semua ditandai Jamaah'));
+                ref.set(updates).then(() => showToast('Semua ditandai (+)'));
             }
         }
 
@@ -600,52 +621,83 @@
             return `${NAMA_HARI[dt.getDay()] || ''}, ${String(d).padStart(2, '0')}-${String(m).padStart(2, '0')}-${y}`;
         }
 
-        function generateLaporan() {
-            const tglIndo = formatTanggalIndo(selectedDate);
+        function buildRekapForDate(tgl) {
             const list = getSantriList(activeMantiqoh, activeKamar);
-            let lines = [
-                `LAPORAN ABSENSI JAMAAH SANTRI`,
-                `${activeKamar} - ${activeMantiqoh}`,
-                `Tanggal: ${tglIndo}`,
-                `Ket: ✅=Jamaah | ❌=Tidak | -=Kosong`,
-                `--------------------------------`
-            ];
-            let fullCount = 0, tidakFullList = [];
+            const sudah = [], belum = [], rowsPDF = [];
             list.forEach((nama, i) => {
-                let parts = [], missed = [], empty = [], notes = [];
+                let anyFilled = false, missed = [], notes = [], codes = [];
                 WAKTU_SALAT.forEach(w => {
-                    const e = getEntry(selectedDate, activeMantiqoh, activeKamar, nama, w.key);
-                    const icon = e.status === true ? '✅' : (e.status === false ? '❌' : '-');
-                    parts.push(`${w.short}:${icon}`);
+                    const e = getEntry(tgl, activeMantiqoh, activeKamar, nama, w.key);
+                    const code = e.status === true ? '+' : (e.status === false ? '-' : '0');
+                    codes.push(`${w.short}:${code}`);
+                    if (e.status !== null) anyFilled = true;
                     if (e.status === false) { missed.push(w.label); notes.push(e.catatan ? `${w.label} (${e.catatan})` : w.label); }
-                    else if (e.status === null) empty.push(w.label);
                 });
-                if (missed.length === 0 && empty.length === 0) fullCount++;
-                else if (missed.length > 0) tidakFullList.push(`${nama}: ${notes.join(', ')} ❌`);
-                lines.push(`${i + 1}. ${nama}\n   ${parts.join(' | ')}`);
+                if (!anyFilled) {
+                    belum.push(nama);
+                } else {
+                    sudah.push({ no: i + 1, nama, codes, notes });
+                }
+                rowsPDF.push({ no: i + 1, nama, entries: WAKTU_SALAT.map(w => getEntry(tgl, activeMantiqoh, activeKamar, nama, w.key)) });
             });
-            lines.push(`--------------------------------`);
-            lines.push(`Total santri: ${list.length}`);
-            lines.push(`Full 5 waktu: ${fullCount}`);
-            lines.push(tidakFullList.length ? `Tidak full (${tidakFullList.length}):\n- ${tidakFullList.join('\n- ')}` : `Tidak full: 0`);
-            return { teks: lines.join('\n'), tglIndo, total: list.length, fullCount, tidakFullList };
+            return { tgl, tglIndo: formatTanggalIndo(tgl), total: list.length, sudah, belum, rowsPDF };
+        }
+
+        function generateRekapPaket() {
+            const start = document.getElementById('rekapStartDate')?.value || selectedDate;
+            const end = document.getElementById('rekapEndDate')?.value || selectedDate;
+            const mode = document.getElementById('rekapMode')?.value || 'gabung';
+            const dates = getDateRange(start, end);
+            const perDate = dates.map(d => buildRekapForDate(d));
+
+            let lines = [
+                `REKAP ABSENSI JAMAAH SANTRI`,
+                `${activeKamar} - ${activeMantiqoh}`,
+                `Ket: + = Jamaah | - = Tidak | 0 = Belum isi`,
+                `====================================`
+            ];
+
+            if (mode === 'pisah') {
+                perDate.forEach(p => {
+                    lines.push(`\nTanggal: ${p.tglIndo}`);
+                    lines.push(`Sudah Mengirim (${p.sudah.length}/${p.total}):`);
+                    if (!p.sudah.length) lines.push(`- Tidak ada`);
+                    p.sudah.forEach(s => lines.push(`${s.no}. ${s.nama} | ${s.codes.join(' ')}${s.notes.length ? ' | Cat: ' + s.notes.join(', ') : ''}`));
+                    lines.push(`Belum Mengirim (${p.belum.length}):`);
+                    if (!p.belum.length) lines.push(`- Semua sudah mengirim`);
+                    p.belum.forEach((n, idx) => lines.push(`${idx + 1}. ${n}`));
+                });
+            } else {
+                const labelRentang = dates.length === 1 ? perDate[0].tglIndo : `${formatTanggalIndo(dates[0])} s/d ${formatTanggalIndo(dates[dates.length - 1])}`;
+                lines.push(`Rentang Tanggal: ${labelRentang}`);
+                perDate.forEach(p => {
+                    lines.push(`\n--- ${p.tglIndo} ---`);
+                    lines.push(`Sudah Mengirim (${p.sudah.length}):`);
+                    p.sudah.forEach(s => lines.push(`- ${s.nama}: ${s.codes.join(' ')}${s.notes.length ? ' (' + s.notes.join(', ') + ')' : ''}`));
+                    lines.push(`Belum Mengirim (${p.belum.length}):`);
+                    p.belum.forEach(n => lines.push(`- ${n}`));
+                });
+            }
+
+            return { teks: lines.join('\n'), perDate, dates, mode };
         }
 
         function renderAll() {
             const list = getSantriList(activeMantiqoh, activeKamar);
-            const { teks, tglIndo, total, fullCount, tidakFullList } = generateLaporan();
+            const single = buildRekapForDate(selectedDate);
+            const fullCount = single.sudah.filter(s => s.notes.length === 0).length;
+            const tidakFullCount = single.sudah.filter(s => s.notes.length > 0).length;
 
-            document.getElementById('dashTanggalLabel').textContent = tglIndo;
-            document.getElementById('statTotal').textContent = total;
+            document.getElementById('dashTanggalLabel').textContent = single.tglIndo;
+            document.getElementById('statTotal').textContent = single.total;
             document.getElementById('statFull').textContent = fullCount;
-            document.getElementById('statTidakFull').textContent = tidakFullList.length;
+            document.getElementById('statTidakFull').textContent = tidakFullCount;
             document.getElementById('dashUserInfo').innerHTML = isAdmin
-                ? `Masuk sebagai <strong>Admin</strong>. Bisa buat akun santri, kelola data, cari, & rekap WA.`
+                ? `Masuk sebagai <strong>Admin</strong>. Rekap keyboard (+/-/0), multi-tanggal, & PDF formal aktif.`
                 : (userProfile?.santriName ? `Akun Default: <strong>${userProfile.santriName}</strong> (${userProfile.mantiqoh} - ${userProfile.kamar}).` : `Pilih nama santri default kamu.`);
 
             const container = document.getElementById('presensiRowsContainer');
             container.innerHTML = '';
-
             const rows = isAdmin ? list.map((n, i) => ({ m: activeMantiqoh, k: activeKamar, n, no: i + 1 }))
                 : (userProfile?.santriName ? [{ m: userProfile.mantiqoh, k: userProfile.kamar, n: userProfile.santriName, no: 1 }] : []);
 
@@ -670,7 +722,7 @@
                             e.status === true ? 'bg-emerald-600/20 border-emerald-600 text-emerald-950'
                             : (e.status === false ? 'bg-rose-600/20 border-rose-600 text-rose-950' : 'bg-white/80 border-emerald-700/25 text-emerald-800/70')
                         }`;
-                        btn.innerHTML = `<span class="text-[8px] font-extrabold opacity-80">${w.short}</span><span class="text-xs mt-0.5">${e.status === true ? '✅' : (e.status === false ? '❌' : '-')}</span>`;
+                        btn.innerHTML = `<span class="text-[8px] font-extrabold opacity-80">${w.short}</span><span class="text-xs font-extrabold mt-0.5">${e.status === true ? '+' : (e.status === false ? '-' : '0')}</span>`;
                         btn.onclick = () => openOpsiModal(item.m, item.k, item.n, w);
                         slots.appendChild(btn);
                     });
@@ -680,12 +732,81 @@
             }
 
             if (isAdmin) {
-                document.getElementById('previewWA').textContent = teks;
-                document.getElementById('tidakFullDetailList').innerHTML = tidakFullList.length
-                    ? tidakFullList.map(i => `<li class="bg-rose-500/15 text-rose-950 px-3 py-2 rounded-xl border border-rose-500/30">${i}</li>`).join('')
-                    : `<li class="text-emerald-900 bg-white/70 p-2.5 rounded-xl border border-emerald-600/20">Belum ada yang ditandai ❌.</li>`;
+                document.getElementById('rekapLokasiLabel').textContent = `${activeMantiqoh} - ${activeKamar}`;
+                document.getElementById('previewWA').textContent = generateRekapPaket().teks;
                 renderAdminPanel(list); renderAdminSearch();
             }
+        }
+
+        function createPDFDoc() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+            const paket = generateRekapPaket();
+
+            paket.perDate.forEach((p, idx) => {
+                if (idx > 0) doc.addPage();
+                doc.setFontSize(13);
+                doc.setTextColor(6, 78, 59);
+                doc.text('LAPORAN ABSENSI JAMAAH SANTRI', 14, 15);
+                doc.setFontSize(9.5);
+                doc.setTextColor(55, 65, 81);
+                doc.text(`${activeKamar} - ${activeMantiqoh} | Tanggal: ${p.tglIndo}`, 14, 21);
+                doc.text('Legenda: Hijau = Jamaah (+) | Merah = Tidak (-) | Abu-abu = Belum Mengisi (0)', 14, 26);
+
+                const bodyRows = p.rowsPDF.map(r => [
+                    String(r.no),
+                    r.nama,
+                    ...r.entries.map(e => e.status === true ? 'V' : (e.status === false ? 'X' : '0')),
+                    r.entries.filter(e => e.status === false && e.catatan).map(e => e.catatan).join('; ') || '-'
+                ]);
+
+                doc.autoTable({
+                    startY: 30,
+                    head: [['No', 'Nama Santri', 'Sub', 'Zuh', 'Ash', 'Mag', 'Isy', 'Catatan']],
+                    body: bodyRows,
+                    styles: { fontSize: 8, cellPadding: 1.8, halign: 'center' },
+                    columnStyles: { 1: { halign: 'left', cellWidth: 58 }, 7: { halign: 'left', cellWidth: 36 } },
+                    headStyles: { fillColor: [4, 120, 87], textColor: 255 },
+                    didParseCell: function (data) {
+                        if (data.section === 'body' && data.column.index >= 2 && data.column.index <= 6) {
+                            const entry = p.rowsPDF[data.row.index]?.entries[data.column.index - 2];
+                            if (entry?.status === true) { data.cell.styles.fillColor = [22, 163, 74]; data.cell.styles.textColor = [255, 255, 255]; }
+                            else if (entry?.status === false) { data.cell.styles.fillColor = [220, 38, 38]; data.cell.styles.textColor = [255, 255, 255]; }
+                            else { data.cell.styles.fillColor = [156, 163, 175]; data.cell.styles.textColor = [255, 255, 255]; }
+                        }
+                    }
+                });
+
+                const yAfter = (doc.lastAutoTable?.finalY || 120) + 7;
+                doc.setFontSize(9);
+                doc.setTextColor(6, 78, 59);
+                doc.text(`Sudah Mengirim: ${p.sudah.length}/${p.total} | Belum Mengirim: ${p.belum.length}`, 14, yAfter);
+                if (p.belum.length) {
+                    const wrapped = doc.splitTextToSize('Belum Mengirim: ' + p.belum.join(', '), 182);
+                    doc.setTextColor(153, 27, 27);
+                    doc.text(wrapped, 14, yAfter + 5);
+                }
+            });
+            return doc;
+        }
+
+        async function exportPDF(shareWA) {
+            if (!isAdmin) return;
+            const doc = createPDFDoc();
+            const fileName = `Absensi-${safeKey(activeKamar)}-${selectedDate}.pdf`;
+            const blob = doc.output('blob');
+
+            if (shareWA && navigator.canShare) {
+                const file = new File([blob], fileName, { type: 'application/pdf' });
+                if (navigator.canShare({ files: [file] })) {
+                    try {
+                        await navigator.share({ title: 'Absensi Jamaah Santri', text: 'Laporan PDF Absensi Jamaah Santri', files: [file] });
+                        return;
+                    } catch (_) {}
+                }
+            }
+            doc.save(fileName);
+            showToast(shareWA ? 'PDF diunduh, lampirkan ke WA!' : 'PDF berhasil diunduh!');
         }
 
         function renderAdminSearch() {
@@ -697,7 +818,7 @@
             Object.entries(struktur).forEach(([m, kamars]) => {
                 if (m.toLowerCase().includes(q)) results.push({ type: 'Mantiqoh', m, k: Object.keys(kamars || {})[0] || '', label: m });
                 Object.entries(kamars || {}).forEach(([k, santri]) => {
-                    if (k.toLowerCase().includes(q)) results.push({ type: 'Kamar', m, k, label: `${m} → ${k}` });
+                    if (k.toLowerCase().includes(q)) results.push({ type: 'Kamar', m, k, label: `${m} -> ${k}` });
                     const arr = Array.isArray(santri) ? santri : Object.values(santri || {});
                     arr.forEach(s => { if (String(s).toLowerCase().includes(q)) results.push({ type: 'Santri', m, k, label: `${s} (${m} - ${k})` }); });
                 });
@@ -736,8 +857,8 @@
         function resetUserSantri(uid) { if (!isAdmin || !confirm('Reset nama default user?')) return; fbDb.ref(`app_v2/users/${uid}`).update({ mantiqoh: '', kamar: '', santriName: '' }).then(() => showToast('Direset')); }
         function gantiPasswordSendiri(e) { e.preventDefault(); if (!isAdmin || !currentUser) return; currentUser.updatePassword(document.getElementById('newPassInput').value).then(() => { document.getElementById('newPassInput').value = ''; showToast('Password diperbarui!'); }).catch(err => alert(err.message)); }
         function logoutUser() { fbAuth.signOut().then(() => showToast('Keluar')); }
-        function shareKeWA() { if (!isAdmin) return; window.open(`https://wa.me/?text=${encodeURIComponent(generateLaporan().teks)}`, '_blank', 'noopener,noreferrer'); }
-        function salinLaporanWA() { if (!isAdmin) return; navigator.clipboard.writeText(generateLaporan().teks).then(() => showToast('Teks disalin!')); }
+        function shareKeWA() { if (!isAdmin) return; window.open(`https://wa.me/?text=${encodeURIComponent(generateRekapPaket().teks)}`, '_blank', 'noopener,noreferrer'); }
+        function salinLaporanWA() { if (!isAdmin) return; navigator.clipboard.writeText(generateRekapPaket().teks).then(() => showToast('Teks disalin!')); }
 
         function openPickSantriModal() { const mSel = document.getElementById('pickMantiqoh'); mSel.innerHTML = ''; Object.keys(struktur).forEach(m => { const o = document.createElement('option'); o.value = m; o.textContent = m; mSel.appendChild(o); }); populatePickKamar(); document.getElementById('pickSantriModal').classList.remove('hidden'); }
         function populatePickKamar() { const m = document.getElementById('pickMantiqoh').value; const kSel = document.getElementById('pickKamar'); kSel.innerHTML = ''; Object.keys(struktur[m] || {}).forEach(k => { const o = document.createElement('option'); o.value = k; o.textContent = k; kSel.appendChild(o); }); populatePickSantri(); }
