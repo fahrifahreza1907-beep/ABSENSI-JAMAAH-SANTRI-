@@ -74,7 +74,9 @@
 
     <!-- ==================== SPLASH SCREEN ==================== -->
     <div id="splashScreen" class="fixed inset-0 z-[100] bg-gradient-to-br from-emerald-950 via-emerald-800 to-teal-700 flex flex-col items-center justify-center px-6 text-center">
-        <div class="w-16 h-16 rounded-2xl bg-white/15 border border-emerald-200/30 flex items-center justify-center text-3xl mb-4 shadow-xl">🕌</div>
+        <div class="w-16 h-16 rounded-2xl bg-white/15 border border-emerald-200/30 flex items-center justify-center text-white mb-4 shadow-xl">
+            <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+        </div>
         <div class="splash-title font-display text-3xl font-extrabold text-white drop-shadow uppercase leading-tight">
             Absensi Jamaah<br>
             <span class="text-emerald-200">Santri</span>
@@ -90,7 +92,7 @@
         <div class="page-enter modern-card w-full max-w-sm rounded-3xl p-6 space-y-5">
             <div class="text-center space-y-1.5">
                 <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold tracking-wider uppercase">
-                    <span>🛡️</span> AI Cyber Protected
+                    AI Cyber Protected
                 </div>
                 <div class="font-display text-2xl font-extrabold text-emerald-950 tracking-tight">Absensi Jamaah Santri</div>
                 <p class="text-xs text-emerald-800/75 font-medium">Masuk menggunakan username &amp; password</p>
@@ -126,7 +128,7 @@
                     <p id="headerPageTitle" class="text-emerald-100 text-[11px] font-semibold">Dashboard Keseluruhan</p>
                 </div>
                 <div class="flex items-center gap-1.5">
-                    <span title="AI Cyber Shield Aktif" class="text-[10px] font-bold px-2 py-1 rounded-full bg-emerald-950/40 border border-emerald-300/30 text-emerald-200">🛡️ Aman</span>
+                    <span title="AI Cyber Shield Aktif" class="text-[10px] font-bold px-2 py-1 rounded-full bg-emerald-950/40 border border-emerald-300/30 text-emerald-200">Aman</span>
                     <span id="roleBadge" class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-white/20 text-white border border-white/30 uppercase tracking-wider">USER</span>
                 </div>
             </div>
@@ -200,13 +202,13 @@
 
                 <div class="modern-card px-3 py-2.5 rounded-2xl flex items-center justify-between gap-2">
                     <div class="text-[10px] text-emerald-900 font-semibold">
-                        <span class="text-emerald-700 font-extrabold">✓</span> Jamaah &bull;
-                        <span class="text-rose-700 font-extrabold">✗</span> Tidak &bull;
-                        <span class="text-amber-700 font-extrabold">U</span> Izin &bull;
+                        <span class="text-emerald-700 font-extrabold">+</span> Hadir &bull;
+                        <span class="text-rose-700 font-extrabold">x</span> Tidak &bull;
+                        <span class="text-amber-700 font-extrabold">i</span> Izin &bull;
                         <span class="text-slate-600 font-extrabold">-</span> Kosong
                     </div>
                     <div id="adminQuickActions" class="hidden flex gap-1.5 shrink-0">
-                        <button onclick="setSemua('jamaah')" class="btn-modern bg-emerald-700 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold">✓ Semua</button>
+                        <button onclick="setSemua('jamaah')" class="btn-modern bg-emerald-700 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold">+ Semua</button>
                         <button onclick="setSemua(null)" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-2.5 py-1 rounded-lg text-[10px] font-bold transition">- Reset</button>
                     </div>
                 </div>
@@ -214,7 +216,25 @@
                 <div id="presensiRowsContainer" class="space-y-2"></div>
             </section>
 
-            <!-- ========== HALAMAN 3: REKAP / WA & PDF (Khusus Admin) ========== -->
+            <!-- ========== HALAMAN 3: LEADERBOARD ========== -->
+            <section id="page-leaderboard" class="hidden space-y-3.5 page-enter">
+                <div class="modern-card p-3.5 rounded-2xl space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-sm font-extrabold text-emerald-950">Leaderboard Jamaah Santri</h2>
+                            <p class="text-[11px] text-emerald-800/80" id="lbLokasiLabel">-</p>
+                        </div>
+                        <select id="lbPeriode" onchange="renderLeaderboard()" class="modern-input rounded-xl px-2.5 py-1.5 text-xs font-bold">
+                            <option value="all">Semua Tanggal</option>
+                            <option value="today">Hari Ini</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="leaderboardContainer" class="space-y-2"></div>
+            </section>
+
+            <!-- ========== HALAMAN 4: REKAP / WA & PDF (Khusus Admin) ========== -->
             <section id="page-rekap" class="hidden space-y-3.5 page-enter">
                 <div class="modern-card p-4 rounded-2xl space-y-3">
                     <h2 class="text-sm font-extrabold text-emerald-950">Pengaturan Rentang Tanggal Rekap</h2>
@@ -244,7 +264,7 @@
                 </div>
 
                 <div class="modern-card p-4 rounded-2xl space-y-3">
-                    <h2 class="text-sm font-extrabold text-emerald-950">Pratinjau Teks WhatsApp (✓ / ✗ / U / -)</h2>
+                    <h2 class="text-sm font-extrabold text-emerald-950">Pratinjau Teks WhatsApp (+ / x / i / -)</h2>
                     <pre id="previewWA" class="bg-slate-50 p-3 rounded-xl text-[11px] font-mono text-emerald-950 whitespace-pre-wrap break-words border border-emerald-200 leading-relaxed max-h-64 overflow-y-auto"></pre>
                     <div class="grid grid-cols-2 gap-2">
                         <button onclick="shareKeWA()" class="btn-modern bg-emerald-700 hover:bg-emerald-800 text-white py-3 rounded-xl font-extrabold text-xs">Kirim Teks WA</button>
@@ -257,7 +277,7 @@
                 </div>
             </section>
 
-            <!-- ========== HALAMAN 4: PANEL ADMIN ========== -->
+            <!-- ========== HALAMAN 5: PANEL ADMIN ========== -->
             <section id="page-admin" class="hidden space-y-3.5 page-enter">
                 <div class="modern-card p-4 rounded-2xl space-y-2.5">
                     <h2 class="text-sm font-extrabold text-emerald-950">Buat Akun Santri (Username &amp; Password)</h2>
@@ -306,7 +326,7 @@
                 </div>
             </section>
 
-            <!-- ========== HALAMAN 5: PENGATURAN & AI CYBER PHOTO CHECK ========== -->
+            <!-- ========== HALAMAN 6: PENGATURAN & AI CYBER PHOTO CHECK ========== -->
             <section id="page-pengaturan" class="hidden space-y-3.5 page-enter">
                 <div class="modern-card p-5 rounded-2xl space-y-4">
                     <h2 class="text-sm font-extrabold text-emerald-950 border-b border-emerald-700/15 pb-2">Pengaturan Akun &amp; Foto Profil</h2>
@@ -328,29 +348,38 @@
 
         </main>
 
-        <!-- ==================== BOTTOM NAVIGATION BAR ==================== -->
+        <!-- ==================== BOTTOM NAVIGATION BAR (IKON SVG SERAGAM) ==================== -->
         <nav class="fixed bottom-0 left-0 right-0 z-40 bottom-nav-grad">
-            <div class="max-w-4xl mx-auto px-1.5 py-2 flex items-center justify-around">
-                <button onclick="switchPage('dashboard')" id="nav-dashboard" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-white font-bold text-[10px] bg-white/20">
-                    <span class="text-base leading-none">🏠</span><span>Dashboard</span>
+            <div class="max-w-4xl mx-auto px-1 py-2 flex items-center justify-around">
+                <button onclick="switchPage('dashboard')" id="nav-dashboard" class="nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-white font-bold text-[10px] bg-white/20">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
+                    <span>Dashboard</span>
                 </button>
-                <button onclick="switchPage('presensi')" id="nav-presensi" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-emerald-100/75 font-semibold text-[10px]">
-                    <span class="text-base leading-none">📋</span><span>Presensi</span>
+                <button onclick="switchPage('presensi')" id="nav-presensi" class="nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-emerald-100/75 font-semibold text-[10px]">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>
+                    <span>Presensi</span>
                 </button>
-                <button onclick="switchPage('rekap')" id="nav-rekap" style="display:none" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-emerald-100/75 font-semibold text-[10px]">
-                    <span class="text-base leading-none">📊</span><span>Rekap</span>
+                <button onclick="switchPage('leaderboard')" id="nav-leaderboard" class="nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-emerald-100/75 font-semibold text-[10px]">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4a2 2 0 0 1 0-4h2"/><path d="M18 9h2a2 2 0 0 0 0-4h-2"/><path d="M6 4h12v5a6 6 0 0 1-12 0V4z"/><path d="M12 15v5M8 20h8"/></svg>
+                    <span>Rank</span>
                 </button>
-                <button onclick="switchPage('admin')" id="nav-admin" style="display:none" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-emerald-100/75 font-semibold text-[10px]">
-                    <span class="text-base leading-none">🛠️</span><span>Admin</span>
+                <button onclick="switchPage('rekap')" id="nav-rekap" style="display:none" class="nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-emerald-100/75 font-semibold text-[10px]">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16"/><rect x="8" y="11" width="3" height="6"/><rect x="14" y="7" width="3" height="10"/></svg>
+                    <span>Rekap</span>
                 </button>
-                <button onclick="switchPage('pengaturan')" id="nav-pengaturan" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-emerald-100/75 font-semibold text-[10px]">
-                    <span class="text-base leading-none">⚙️</span><span>Pengaturan</span>
+                <button onclick="switchPage('admin')" id="nav-admin" style="display:none" class="nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-emerald-100/75 font-semibold text-[10px]">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+                    <span>Admin</span>
+                </button>
+                <button onclick="switchPage('pengaturan')" id="nav-pengaturan" class="nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-emerald-100/75 font-semibold text-[10px]">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0A1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0A1.65 1.65 0 0 0 20.91 10H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <span>Atur</span>
                 </button>
             </div>
         </nav>
     </div>
 
-    <!-- Modal Opsi ✓ / ✗ / U / - + AI Koreksi Typo Catatan -->
+    <!-- Modal Opsi + / x / i / - + AI Koreksi Typo Catatan -->
     <div id="opsiModal" class="hidden fixed inset-0 bg-emerald-950/70 z-50 flex items-center justify-center p-4">
         <div class="modern-card w-full max-w-xs rounded-3xl p-5 space-y-3.5">
             <div>
@@ -358,12 +387,12 @@
                 <h3 class="text-sm font-extrabold text-emerald-950" id="opsiNamaLabel">Nama Santri</h3>
             </div>
             <div class="grid grid-cols-3 gap-1.5">
-                <button type="button" onclick="pilihOpsiStatus('jamaah')" class="opt-btn bg-emerald-100 border-2 border-emerald-600 text-emerald-900 py-2.5 rounded-2xl font-extrabold text-xs">✓ Jamaah</button>
-                <button type="button" onclick="pilihOpsiStatus('tidak')" class="opt-btn bg-rose-100 border-2 border-rose-600 text-rose-900 py-2.5 rounded-2xl font-extrabold text-xs">✗ Tidak</button>
-                <button type="button" onclick="pilihOpsiStatus('udzur')" class="opt-btn bg-amber-100 border-2 border-amber-500 text-amber-900 py-2.5 rounded-2xl font-extrabold text-xs">U Izin</button>
+                <button type="button" onclick="pilihOpsiStatus('jamaah')" class="opt-btn bg-emerald-100 border-2 border-emerald-600 text-emerald-900 py-2.5 rounded-2xl font-extrabold text-xs">+ Hadir</button>
+                <button type="button" onclick="pilihOpsiStatus('tidak')" class="opt-btn bg-rose-100 border-2 border-rose-600 text-rose-900 py-2.5 rounded-2xl font-extrabold text-xs">x Tidak</button>
+                <button type="button" onclick="pilihOpsiStatus('udzur')" class="opt-btn bg-amber-100 border-2 border-amber-500 text-amber-900 py-2.5 rounded-2xl font-extrabold text-xs">i Izin</button>
             </div>
             <div>
-                <label class="block text-[11px] font-bold text-emerald-900 mb-1">Keterangan (opsional untuk ✗ / U)</label>
+                <label class="block text-[11px] font-bold text-emerald-900 mb-1">Keterangan (opsional untuk x / i)</label>
                 <input type="text" id="opsiCatatanInput" oninput="checkCatatanTypo()" placeholder="Contoh: sakit, izin, tugas..." class="modern-input w-full rounded-xl px-3 py-2 text-xs">
                 <div id="catatanTypoHint" class="hidden mt-1 text-[10px] font-semibold text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1"></div>
             </div>
@@ -467,7 +496,7 @@
 
         function sanitizeText(str) {
             if (isMaliciousText(str)) {
-                showToast('🛡️ AI Cyber: Input berbahaya ditolak!');
+                showToast('AI Cyber: Input berbahaya ditolak!');
                 return '';
             }
             return String(str || '').replace(/[<>]/g, '').trim();
@@ -484,14 +513,14 @@
             if (forbiddenExt.test(file.name) || !allowedTypes.includes(file.type)) {
                 event.target.value = '';
                 statusEl.className = 'text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5';
-                statusEl.textContent = '🛡️ DITOLAK AI Cyber: Format foto berbahaya atau tidak diizinkan!';
-                showToast('🛡️ Foto berbahaya ditolak!');
+                statusEl.textContent = 'DITOLAK AI Cyber: Format foto berbahaya atau tidak diizinkan!';
+                showToast('Foto berbahaya ditolak!');
                 return;
             }
             if (file.size > 2 * 1024 * 1024) {
                 event.target.value = '';
                 statusEl.className = 'text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5';
-                statusEl.textContent = '⚠️ Ukuran terlalu besar (maks. 2 MB agar tetap ringan).';
+                statusEl.textContent = 'Ukuran terlalu besar (maks. 2 MB agar tetap ringan).';
                 return;
             }
             const reader = new FileReader();
@@ -503,11 +532,11 @@
                 if (!isJpg && !isPng && !isWebp) {
                     event.target.value = '';
                     statusEl.className = 'text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5';
-                    statusEl.textContent = '🛡️ DITOLAK AI Cyber: Isi file bukan gambar asli (potensi spoof/malware)!';
-                    showToast('🛡️ File palsu ditolak!');
+                    statusEl.textContent = 'DITOLAK AI Cyber: Isi file bukan gambar asli (potensi spoof/malware)!';
+                    showToast('File palsu ditolak!');
                 } else {
                     statusEl.className = 'text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5';
-                    statusEl.textContent = `✅ Foto "${file.name}" lolos verifikasi AI Cyber Shield.`;
+                    statusEl.textContent = `Foto "${file.name}" lolos verifikasi AI Cyber Shield.`;
                     showToast('Foto aman & terverifikasi!');
                 }
             };
@@ -553,7 +582,7 @@
             const match = findClosestMatch(val, allSantri, 3);
             if (match && match.toLowerCase() !== val.trim().toLowerCase()) {
                 hint.classList.remove('hidden');
-                hint.textContent = `🤖 AI Typo: Maksudnya "${match}"? (Cek agar tidak duplikat)`;
+                hint.textContent = `AI Typo: Maksudnya "${match}"? (Cek agar tidak duplikat)`;
             } else {
                 hint.classList.add('hidden');
             }
@@ -565,7 +594,7 @@
             const match = findClosestMatch(input.value, KAMUS_CATATAN, 2);
             if (match) {
                 hint.classList.remove('hidden');
-                hint.innerHTML = `🤖 AI: Maksudnya <b>${match}</b>? <button type="button" onclick="applyCatatanFix('${match}')" class="underline ml-1 text-emerald-700">Perbaiki</button>`;
+                hint.innerHTML = `AI: Maksudnya <b>${match}</b>? <button type="button" onclick="applyCatatanFix('${match}')" class="underline ml-1 text-emerald-700">Perbaiki</button>`;
             } else {
                 hint.classList.add('hidden');
             }
@@ -587,16 +616,17 @@
             if (raw === 'udzur') return 'udzur';
             return null;
         }
+        // Hadir = + | Tidak = x | Izin = i | Belum isi = -
         function statusToSymbol(status) {
-            if (status === 'jamaah') return '✓';
-            if (status === 'tidak') return '✗';
-            if (status === 'udzur') return 'U';
+            if (status === 'jamaah') return '+';
+            if (status === 'tidak') return 'x';
+            if (status === 'udzur') return 'i';
             return '-';
         }
 
         function submitLogin(e) {
             e.preventDefault();
-            if (loginAttempts >= 5) return showToast('🛡️ Terlalu banyak percobaan. Tunggu sebentar.');
+            if (loginAttempts >= 5) return showToast('Terlalu banyak percobaan. Tunggu sebentar.');
             const u = sanitizeText(document.getElementById('authUser').value);
             if (!u) return;
             fbAuth.signInWithEmailAndPassword(usernameToEmail(u), document.getElementById('authPass').value)
@@ -725,18 +755,26 @@
         function switchPage(page) {
             if ((page === 'admin' || page === 'rekap') && !isAdmin) return showToast('Akses khusus Admin!');
             activePage = page;
-            const titles = { dashboard: 'Dashboard Keseluruhan', presensi: 'Presensi Jamaah Santri (A–Z)', rekap: 'Rekap & PDF WhatsApp', admin: 'Panel Admin', pengaturan: 'Pengaturan Akun' };
+            const titles = {
+                dashboard: 'Dashboard Keseluruhan',
+                presensi: 'Presensi Jamaah Santri (A–Z)',
+                leaderboard: 'Leaderboard Peringkat Santri',
+                rekap: 'Rekap & PDF WhatsApp',
+                admin: 'Panel Admin',
+                pengaturan: 'Pengaturan Akun'
+            };
             document.getElementById('headerPageTitle').textContent = titles[page] || '';
-            ['dashboard', 'presensi', 'rekap', 'admin', 'pengaturan'].forEach(p => {
+            ['dashboard', 'presensi', 'leaderboard', 'rekap', 'admin', 'pengaturan'].forEach(p => {
                 const sec = document.getElementById(`page-${p}`), btn = document.getElementById(`nav-${p}`);
                 if (p === page) {
                     sec.classList.remove('hidden');
-                    if (btn) btn.className = 'nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-white font-bold text-[10px] bg-white/20';
+                    if (btn) btn.className = 'nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-white font-bold text-[10px] bg-white/20';
                 } else {
                     sec.classList.add('hidden');
-                    if (btn) btn.className = 'nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-emerald-100/75 font-semibold text-[10px]';
+                    if (btn) btn.className = 'nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-emerald-100/75 font-semibold text-[10px]';
                 }
             });
+            if (page === 'leaderboard') renderLeaderboard();
         }
 
         function ensureValidSelection() {
@@ -792,7 +830,7 @@
             if (!opsiTarget) return;
             const { m, k, nama, wKey } = opsiTarget;
             const rawCatatan = document.getElementById('opsiCatatanInput').value;
-            if (rawCatatan && isMaliciousText(rawCatatan)) return showToast('🛡️ AI Cyber: Catatan ditolak!');
+            if (rawCatatan && isMaliciousText(rawCatatan)) return showToast('AI Cyber: Catatan ditolak!');
             const catatanClean = sanitizeText(rawCatatan);
             const catatan = (statusVal === 'tidak' || statusVal === 'udzur') ? catatanClean : '';
             const ref = fbDb.ref(`app_v2/absensi/${selectedDate}/${safeKey(m)}/${safeKey(k)}/${safeKey(nama)}/${wKey}`);
@@ -808,8 +846,77 @@
             else {
                 const updates = {};
                 list.forEach(n => WAKTU_SALAT.forEach(w => updates[`${safeKey(n)}/${w.key}`] = { status: statusVal, catatan: '' }));
-                ref.set(updates).then(() => showToast('Semua ditandai (✓)'));
+                ref.set(updates).then(() => showToast('Semua ditandai (+)'));
             }
+        }
+
+        // ===================== LEADERBOARD =====================
+        function renderLeaderboard() {
+            const container = document.getElementById('leaderboardContainer');
+            const label = document.getElementById('lbLokasiLabel');
+            if (!container) return;
+
+            const periode = document.getElementById('lbPeriode')?.value || 'all';
+            const list = getSantriList(activeMantiqoh, activeKamar);
+            label.textContent = `${activeKamar} - ${activeMantiqoh} • ${periode === 'today' ? formatTanggalIndo(selectedDate) : 'Akumulasi Semua Tanggal'}`;
+
+            if (!list.length) {
+                container.innerHTML = `<div class="modern-card rounded-2xl p-5 text-center text-xs text-emerald-900">Belum ada data santri di kamar ini.</div>`;
+                return;
+            }
+
+            const datesToCount = periode === 'today' ? [selectedDate] : Object.keys(absensiData || {});
+            const scores = list.map(nama => {
+                let hadir = 0, tidak = 0, izin = 0, totalIsi = 0;
+                datesToCount.forEach(tgl => {
+                    WAKTU_SALAT.forEach(w => {
+                        const e = getEntry(tgl, activeMantiqoh, activeKamar, nama, w.key);
+                        if (e.status === 'jamaah') { hadir++; totalIsi++; }
+                        else if (e.status === 'tidak') { tidak++; totalIsi++; }
+                        else if (e.status === 'udzur') { izin++; totalIsi++; }
+                    });
+                });
+                const persen = totalIsi > 0 ? Math.round((hadir / totalIsi) * 100) : 0;
+                return { nama, hadir, tidak, izin, totalIsi, persen };
+            });
+
+            scores.sort((a, b) => {
+                if (b.hadir !== a.hadir) return b.hadir - a.hadir;
+                if (b.persen !== a.persen) return b.persen - a.persen;
+                return a.nama.localeCompare(b.nama, 'id', { sensitivity: 'base' });
+            });
+
+            container.innerHTML = scores.map((s, idx) => {
+                const rank = idx + 1;
+                const badgeCls = rank === 1
+                    ? 'bg-amber-400 text-emerald-950'
+                    : rank === 2
+                        ? 'bg-slate-300 text-slate-900'
+                        : rank === 3
+                            ? 'bg-orange-300 text-orange-950'
+                            : 'bg-emerald-100 text-emerald-900';
+
+                return `
+                <div class="modern-card rounded-2xl p-3 flex items-center justify-between gap-2.5">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-extrabold shrink-0 ${badgeCls}">#${rank}</div>
+                        <div class="min-w-0">
+                            <div class="text-xs font-extrabold text-emerald-950 truncate">${s.nama}</div>
+                            <div class="text-[10px] font-semibold text-emerald-800/80">
+                                <span class="text-emerald-700">+ ${s.hadir}</span> &bull;
+                                <span class="text-amber-700">i ${s.izin}</span> &bull;
+                                <span class="text-rose-700">x ${s.tidak}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <div class="font-display text-sm font-extrabold text-emerald-800">${s.persen}%</div>
+                        <div class="w-16 h-1.5 bg-slate-200 rounded-full overflow-hidden mt-1">
+                            <div class="h-full bg-gradient-to-r from-emerald-600 to-teal-500 rounded-full" style="width:${s.persen}%"></div>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
         }
 
         function formatTanggalIndo(tglStr) {
@@ -851,7 +958,7 @@
             let lines = [
                 `REKAP ABSENSI JAMAAH SANTRI (A-Z)`,
                 `${activeKamar} - ${activeMantiqoh}`,
-                `Ket: ✓ = Hadir | ✗ = Tidak | U = Izin | - = Tidak Mengirim`,
+                `Ket: + = Hadir | x = Tidak | i = Izin | - = Belum isi`,
                 `====================================`
             ];
 
@@ -914,7 +1021,6 @@
                         const e = getEntry(selectedDate, item.m, item.k, item.n, w.key);
                         const btn = document.createElement('button');
                         btn.type = 'button';
-                        // Default belum isi: ABU-ABU dengan tanda strip (-)
                         let colorCls = 'bg-slate-200 border-slate-400 text-slate-700';
                         if (e.status === 'jamaah') colorCls = 'bg-emerald-100 border-emerald-600 text-emerald-900';
                         else if (e.status === 'tidak') colorCls = 'bg-rose-100 border-rose-600 text-rose-900';
@@ -929,6 +1035,8 @@
                     container.appendChild(card);
                 });
             }
+
+            if (activePage === 'leaderboard') renderLeaderboard();
 
             if (isAdmin) {
                 document.getElementById('rekapLokasiLabel').textContent = `${activeMantiqoh} - ${activeKamar}`;
@@ -951,7 +1059,7 @@
                 doc.setFontSize(9.5);
                 doc.setTextColor(55, 65, 81);
                 doc.text(`${activeKamar} - ${activeMantiqoh} | Tanggal: ${p.tglIndo}`, 14, 21);
-                doc.text('Legenda: Hijau (Centang) = Hadir | Merah (Silang) = Tidak | Kuning (U) = Izin | Abu-abu (-) = Tidak Mengirim', 14, 26);
+                doc.text('Legenda: Hijau (+) = Hadir | Merah (x) = Tidak | Kuning (i) = Izin | Abu-abu (-) = Belum Isi', 14, 26);
 
                 const bodyRows = p.rowsPDF.map(r => {
                     const catatanPDF = r.entries
@@ -962,11 +1070,7 @@
                     return [
                         String(r.no),
                         r.nama,
-                        ...r.entries.map(e => {
-                            if (e.status === 'jamaah' || e.status === 'tidak') return '';
-                            if (e.status === 'udzur') return 'U';
-                            return '-';
-                        }),
+                        ...r.entries.map(e => statusToSymbol(e.status)),
                         catatanPDF
                     ];
                 });
@@ -975,43 +1079,24 @@
                     startY: 30,
                     head: [['No', 'Nama Santri', 'Sub', 'Zuh', 'Ash', 'Mag', 'Isy', 'Keterangan']],
                     body: bodyRows,
-                    styles: { fontSize: 8, cellPadding: 2, halign: 'center', valign: 'middle' },
-                    columnStyles: { 1: { halign: 'left', cellWidth: 56 }, 7: { halign: 'left', cellWidth: 38 } },
+                    styles: { fontSize: 8.5, cellPadding: 2, halign: 'center', valign: 'middle', fontStyle: 'bold' },
+                    columnStyles: { 1: { halign: 'left', cellWidth: 56, fontStyle: 'normal' }, 7: { halign: 'left', cellWidth: 38, fontStyle: 'normal' } },
                     headStyles: { fillColor: [4, 120, 87], textColor: 255 },
                     didParseCell: function (data) {
                         if (data.section === 'body' && data.column.index >= 2 && data.column.index <= 6) {
                             const entry = p.rowsPDF[data.row.index]?.entries[data.column.index - 2];
                             if (entry?.status === 'jamaah') {
-                                data.cell.styles.fillColor = [22, 163, 74]; // Hijau
+                                data.cell.styles.fillColor = [22, 163, 74]; // Hijau (+)
                                 data.cell.styles.textColor = [255, 255, 255];
                             } else if (entry?.status === 'tidak') {
-                                data.cell.styles.fillColor = [220, 38, 38]; // Merah
+                                data.cell.styles.fillColor = [220, 38, 38]; // Merah (x)
                                 data.cell.styles.textColor = [255, 255, 255];
                             } else if (entry?.status === 'udzur') {
-                                data.cell.styles.fillColor = [234, 179, 8]; // Kuning
+                                data.cell.styles.fillColor = [234, 179, 8]; // Kuning (i)
                                 data.cell.styles.textColor = [255, 255, 255];
                             } else {
-                                data.cell.styles.fillColor = [156, 163, 175]; // Abu-abu
+                                data.cell.styles.fillColor = [156, 163, 175]; // Abu-abu (-)
                                 data.cell.styles.textColor = [255, 255, 255];
-                            }
-                        }
-                    },
-                    didDrawCell: function (data) {
-                        if (data.section === 'body' && data.column.index >= 2 && data.column.index <= 6) {
-                            const entry = p.rowsPDF[data.row.index]?.entries[data.column.index - 2];
-                            const cx = data.cell.x + data.cell.width / 2;
-                            const cy = data.cell.y + data.cell.height / 2;
-
-                            if (entry?.status === 'jamaah') {
-                                doc.setDrawColor(255, 255, 255);
-                                doc.setLineWidth(0.55);
-                                doc.line(cx - 1.7, cy + 0.1, cx - 0.5, cy + 1.3);
-                                doc.line(cx - 0.5, cy + 1.3, cx + 1.9, cy - 1.4);
-                            } else if (entry?.status === 'tidak') {
-                                doc.setDrawColor(255, 255, 255);
-                                doc.setLineWidth(0.55);
-                                doc.line(cx - 1.4, cy - 1.4, cx + 1.4, cy + 1.4);
-                                doc.line(cx + 1.4, cy - 1.4, cx - 1.4, cy + 1.4);
                             }
                         }
                     }
@@ -1049,7 +1134,7 @@
         function renderAdminSearch() {
             const rawQ = document.getElementById('adminSearchInput')?.value || '';
             const hint = document.getElementById('aiSearchHint');
-            if (isMaliciousText(rawQ)) { hint.classList.remove('hidden'); hint.textContent = '🛡️ AI Cyber: Karakter berbahaya diblokir.'; return; }
+            if (isMaliciousText(rawQ)) { hint.classList.remove('hidden'); hint.textContent = 'AI Cyber: Karakter berbahaya diblokir.'; return; }
             const q = rawQ.trim().toLowerCase();
             const container = document.getElementById('adminSearchResults');
             if (!container) return;
@@ -1076,7 +1161,7 @@
                 const suggestion = findClosestMatch(q, allNames, 3);
                 if (suggestion) {
                     hint.classList.remove('hidden');
-                    hint.innerHTML = `🤖 AI Koreksi Typo: Maksudnya <button type="button" onclick="applySearchFix('${suggestion.replace(/'/g,"\\'")}')" class="underline font-extrabold text-emerald-800">"${suggestion}"</button>?`;
+                    hint.innerHTML = `AI Koreksi Typo: Maksudnya <button type="button" onclick="applySearchFix('${suggestion.replace(/'/g,"\\'")}')" class="underline font-extrabold text-emerald-800">"${suggestion}"</button>?`;
                 } else hint.classList.add('hidden');
                 container.innerHTML = '<div class="text-emerald-800/70 text-[11px]">Tidak ditemukan.</div>';
             } else {
