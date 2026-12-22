@@ -22,7 +22,6 @@
         }
         .font-display { font-family: 'Outfit', system-ui, sans-serif; }
 
-        /* Kartu modern ringan (tanpa blur berat agar mulus di RAM 4GB) */
         .modern-card {
             background: rgba(255, 255, 255, 0.92);
             border: 1px solid rgba(5, 150, 105, 0.16);
@@ -177,7 +176,6 @@
 
                 <div id="dashUserInfo" class="modern-card text-emerald-950 rounded-2xl p-3.5 text-xs font-medium leading-relaxed"></div>
 
-                <!-- Card AI Cyber Status Ringan -->
                 <div class="modern-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
                     <div class="text-[11px] text-emerald-900">
                         <div class="font-extrabold text-emerald-950">AI Koreksi Typo &amp; Cyber Shield</div>
@@ -310,7 +308,6 @@
                 <div class="modern-card p-5 rounded-2xl space-y-4">
                     <h2 class="text-sm font-extrabold text-emerald-950 border-b border-emerald-700/15 pb-2">Pengaturan Akun &amp; Foto Profil</h2>
 
-                    <!-- Cek Foto Aman (AI Cyber Shield) -->
                     <div class="space-y-2 pb-4 border-b border-emerald-700/15">
                         <label class="block text-xs font-bold text-emerald-900">Verifikasi Foto Profil (AI Cyber Shield)</label>
                         <input type="file" id="photoUploadInput" accept="image/jpeg,image/png,image/webp" onchange="aiCyberCheckPhoto(event)" class="modern-input w-full rounded-xl px-3 py-2 text-xs">
@@ -494,7 +491,6 @@
                 statusEl.textContent = '⚠️ Ukuran terlalu besar (maks. 2 MB agar tetap ringan).';
                 return;
             }
-            // Cek magic bytes dasar gambar (JPG/PNG/WEBP)
             const reader = new FileReader();
             reader.onload = () => {
                 const bytes = new Uint8Array(reader.result);
@@ -944,43 +940,90 @@
 
             paket.perDate.forEach((p, idx) => {
                 if (idx > 0) doc.addPage();
-                doc.setFontSize(13); doc.setTextColor(6, 78, 59);
+                doc.setFontSize(13);
+                doc.setTextColor(6, 78, 59);
                 doc.text('LAPORAN ABSENSI JAMAAH SANTRI (A-Z)', 14, 15);
-                doc.setFontSize(9.5); doc.setTextColor(55, 65, 81);
+
+                doc.setFontSize(9.5);
+                doc.setTextColor(55, 65, 81);
                 doc.text(`${activeKamar} - ${activeMantiqoh} | Tanggal: ${p.tglIndo}`, 14, 21);
-                doc.text('Legenda: Hijau = Jamaah (+) | Merah = Tidak (-) | Kuning = Udzur (U) | Abu-abu = Belum Mengisi (0)', 14, 26);
+                doc.text('Legenda: Centang Hijau = Jamaah | Silang Merah = Tidak | Abu-abu = Izin/Udzur | Strip (-) = Belum Mengisi', 14, 26);
 
                 const bodyRows = p.rowsPDF.map(r => {
-                    const catatanPDF = r.entries.filter(e => (e.status === 'tidak' || e.status === 'udzur') && e.catatan).map(e => e.catatan).join('; ') || '';
-                    return [String(r.no), r.nama, ...r.entries.map(e => statusToSymbol(e.status)), catatanPDF];
+                    const catatanPDF = r.entries
+                        .filter(e => (e.status === 'tidak' || e.status === 'udzur') && e.catatan)
+                        .map(e => e.catatan)
+                        .join('; ') || '';
+
+                    return [
+                        String(r.no),
+                        r.nama,
+                        ...r.entries.map(e => {
+                            if (e.status === 'jamaah' || e.status === 'tidak') return '';
+                            if (e.status === 'udzur') return 'Izin';
+                            return '-';
+                        }),
+                        catatanPDF
+                    ];
                 });
 
                 doc.autoTable({
                     startY: 30,
                     head: [['No', 'Nama Santri', 'Sub', 'Zuh', 'Ash', 'Mag', 'Isy', 'Keterangan']],
                     body: bodyRows,
-                    styles: { fontSize: 8, cellPadding: 1.8, halign: 'center' },
+                    styles: { fontSize: 8, cellPadding: 2, halign: 'center', valign: 'middle' },
                     columnStyles: { 1: { halign: 'left', cellWidth: 56 }, 7: { halign: 'left', cellWidth: 38 } },
                     headStyles: { fillColor: [4, 120, 87], textColor: 255 },
                     didParseCell: function (data) {
                         if (data.section === 'body' && data.column.index >= 2 && data.column.index <= 6) {
                             const entry = p.rowsPDF[data.row.index]?.entries[data.column.index - 2];
-                            if (entry?.status === 'jamaah') { data.cell.styles.fillColor = [22, 163, 74]; data.cell.styles.textColor = [255, 255, 255]; }
-                            else if (entry?.status === 'tidak') { data.cell.styles.fillColor = [220, 38, 38]; data.cell.styles.textColor = [255, 255, 255]; }
-                            else if (entry?.status === 'udzur') { data.cell.styles.fillColor = [217, 119, 6]; data.cell.styles.textColor = [255, 255, 255]; }
-                            else { data.cell.styles.fillColor = [156, 163, 175]; data.cell.styles.textColor = [255, 255, 255]; }
+                            if (entry?.status === 'jamaah') {
+                                data.cell.styles.fillColor = [22, 163, 74];
+                                data.cell.styles.textColor = [255, 255, 255];
+                            } else if (entry?.status === 'tidak') {
+                                data.cell.styles.fillColor = [220, 38, 38];
+                                data.cell.styles.textColor = [255, 255, 255];
+                            } else if (entry?.status === 'udzur') {
+                                data.cell.styles.fillColor = [156, 163, 175];
+                                data.cell.styles.textColor = [255, 255, 255];
+                            } else {
+                                data.cell.styles.fillColor = [255, 255, 255];
+                                data.cell.styles.textColor = [100, 116, 139];
+                            }
+                        }
+                    },
+                    didDrawCell: function (data) {
+                        if (data.section === 'body' && data.column.index >= 2 && data.column.index <= 6) {
+                            const entry = p.rowsPDF[data.row.index]?.entries[data.column.index - 2];
+                            const cx = data.cell.x + data.cell.width / 2;
+                            const cy = data.cell.y + data.cell.height / 2;
+
+                            if (entry?.status === 'jamaah') {
+                                doc.setDrawColor(255, 255, 255);
+                                doc.setLineWidth(0.55);
+                                doc.line(cx - 1.7, cy + 0.1, cx - 0.5, cy + 1.3);
+                                doc.line(cx - 0.5, cy + 1.3, cx + 1.9, cy - 1.4);
+                            } else if (entry?.status === 'tidak') {
+                                doc.setDrawColor(255, 255, 255);
+                                doc.setLineWidth(0.55);
+                                doc.line(cx - 1.4, cy - 1.4, cx + 1.4, cy + 1.4);
+                                doc.line(cx + 1.4, cy - 1.4, cx - 1.4, cy + 1.4);
+                            }
                         }
                     }
                 });
 
                 const yAfter = (doc.lastAutoTable?.finalY || 120) + 7;
-                doc.setFontSize(9); doc.setTextColor(6, 78, 59);
+                doc.setFontSize(9);
+                doc.setTextColor(6, 78, 59);
                 doc.text(`Sudah Mengirim: ${p.sudah.length}/${p.total} | Belum Mengirim: ${p.belum.length}`, 14, yAfter);
                 if (p.belum.length) {
                     const wrapped = doc.splitTextToSize('Belum Mengirim: ' + p.belum.join(', '), 182);
-                    doc.setTextColor(153, 27, 27); doc.text(wrapped, 14, yAfter + 5);
+                    doc.setTextColor(153, 27, 27);
+                    doc.text(wrapped, 14, yAfter + 5);
                 }
             });
+
             return doc;
         }
 
